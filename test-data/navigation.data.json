@@ -1,0 +1,14 @@
+{
+  "headerLinks": [
+    { "label": "Live Scores", "title": "Live Cricket Score",         "href": "/cricket-match/live-scores" },
+    { "label": "Schedule",    "title": "Cricket Schedule",           "href": "/cricket-schedule/upcoming-series/international" },
+    { "label": "Archives",    "title": "Cricket Scorecard Archives", "href": "/cricket-scorecard-archives" },
+    { "label": "News",        "title": "News",                       "href": "/cricket-news" },
+    { "label": "Series",      "title": "Cricket Series",             "href": "/cricket-schedule/series/all" },
+    { "label": "Teams",       "title": "Cricket Teams",              "href": "/cricket-team" },
+    { "label": "Videos",      "title": "Cricket Videos",             "href": "/cricket-videos" },
+    { "label": "Rankings",    "title": "Cricket Rankings",           "href": "/cricket-stats/icc-rankings/men/batting" }
+  ],
+  "teamCategories": ["International", "Domestic", "League", "Women"],
+  "teamSubTabs": ["Home", "Schedule", "Results", "News", "Videos", "Photos", "Stats", "Players"]
+}

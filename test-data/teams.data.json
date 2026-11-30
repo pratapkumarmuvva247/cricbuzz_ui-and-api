@@ -1,0 +1,8 @@
+{
+  "india": {
+    "name": "India",
+    "path": "/cricket-team/india/2",
+    "pageTitleContains": "India Cricket Team",
+    "minSquadSize": 15
+  }
+}

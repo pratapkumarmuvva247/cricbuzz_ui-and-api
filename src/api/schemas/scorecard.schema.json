@@ -1,0 +1,82 @@
+{
+  "$id": "scorecard",
+  "type": "object",
+  "required": ["scoreCard", "matchHeader", "status", "isMatchComplete", "responseLastUpdated"],
+  "properties": {
+    "status": { "type": "string" },
+    "isMatchComplete": { "type": "boolean" },
+    "responseLastUpdated": { "type": "integer" },
+    "matchHeader": { "$ref": "matchHeader" },
+    "scoreCard": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["matchId", "inningsId", "batTeamDetails", "bowlTeamDetails", "scoreDetails", "extrasData", "wicketsData"],
+        "properties": {
+          "matchId": { "type": "integer" },
+          "inningsId": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "batTeamDetails": {
+            "type": "object",
+            "required": ["batTeamId", "batTeamName", "batTeamShortName", "batsmenData"],
+            "properties": {
+              "batsmenData": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["batId", "batName", "runs", "balls", "fours", "sixes", "strikeRate", "outDesc"],
+                  "properties": {
+                    "batId": { "type": "integer" },
+                    "batName": { "type": "string", "minLength": 1 },
+                    "runs": { "type": "integer", "minimum": 0 },
+                    "balls": { "type": "integer", "minimum": 0 },
+                    "fours": { "type": "integer", "minimum": 0 },
+                    "sixes": { "type": "integer", "minimum": 0 },
+                    "strikeRate": { "type": "number", "minimum": 0 },
+                    "outDesc": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "bowlTeamDetails": {
+            "type": "object",
+            "required": ["bowlTeamId", "bowlTeamName", "bowlTeamShortName", "bowlersData"],
+            "properties": {
+              "bowlersData": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["bowlerId", "bowlName", "overs", "maidens", "runs", "wickets", "economy"],
+                  "properties": {
+                    "overs": { "type": "number", "minimum": 0 },
+                    "maidens": { "type": "integer", "minimum": 0 },
+                    "runs": { "type": "integer", "minimum": 0 },
+                    "wickets": { "type": "integer", "minimum": 0, "maximum": 10 },
+                    "economy": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          },
+          "scoreDetails": {
+            "type": "object",
+            "required": ["ballNbr", "overs", "runs", "wickets", "runRate"],
+            "properties": {
+              "runs": { "type": "integer", "minimum": 0 },
+              "wickets": { "type": "integer", "minimum": 0, "maximum": 10 },
+              "overs": { "type": "number", "minimum": 0 }
+            }
+          },
+          "extrasData": {
+            "type": "object",
+            "required": ["byes", "legByes", "noBalls", "penalty", "wides", "total"]
+          },
+          "wicketsData": { "type": "object" }
+        }
+      }
+    }
+  }
+}

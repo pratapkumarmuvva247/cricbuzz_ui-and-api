@@ -1,0 +1,13 @@
+{
+  "liveScoreTabs": ["Live", "Recent", "Upcoming"],
+  "recentFilters": ["All", "International", "Domestic", "Women"],
+  "matchCenterTabs": ["Info", "Live", "Scorecard", "Squads", "Overs", "Highlights"],
+  "referenceMatch": {
+    "comment": "Completed match: data is frozen, so assertions are deterministic. Override id with REFERENCE_MATCH_ID.",
+    "id": 177218,
+    "slug": "sla-vs-paka-final-acc-mens-asia-cup-rising-stars-2026",
+    "format": "ODI",
+    "expectedInnings": 2
+  },
+  "invalidMatchId": 999999999
+}

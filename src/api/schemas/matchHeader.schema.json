@@ -1,0 +1,43 @@
+{
+  "$id": "matchHeader",
+  "type": "object",
+  "required": ["matchId", "matchDescription", "matchFormat", "complete", "state", "status", "matchStartTimestamp", "tossResults", "result", "matchTeamInfo"],
+  "properties": {
+    "matchId": { "type": "integer", "minimum": 1 },
+    "matchDescription": { "type": "string", "minLength": 1 },
+    "matchFormat": { "type": "string", "enum": ["TEST", "ODI", "T20"] },
+    "complete": { "type": "boolean" },
+    "state": { "type": "string" },
+    "status": { "type": "string", "minLength": 1 },
+    "matchStartTimestamp": { "type": "integer" },
+    "matchCompleteTimestamp": { "type": "integer" },
+    "tossResults": {
+      "type": "object",
+      "required": ["tossWinnerId", "tossWinnerName", "decision"],
+      "properties": {
+        "tossWinnerId": { "type": "integer" },
+        "tossWinnerName": { "type": "string" },
+        "decision": { "type": "string", "enum": ["Batting", "Bowling"] }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["resultType", "winningTeam", "winningteamId", "winningMargin", "winByRuns"],
+      "properties": {
+        "resultType": { "type": "string" },
+        "winningTeam": { "type": "string" },
+        "winningteamId": { "type": "integer" },
+        "winningMargin": { "type": "integer", "minimum": 0 },
+        "winByRuns": { "type": "boolean" }
+      }
+    },
+    "matchTeamInfo": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["battingTeamId", "battingTeamShortName", "bowlingTeamId", "bowlingTeamShortName"]
+      }
+    }
+  }
+}

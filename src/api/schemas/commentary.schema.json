@@ -1,0 +1,132 @@
+{
+  "$id": "commentary",
+  "type": "object",
+  "required": [
+    "matchCommentary",
+    "miniscore",
+    "matchHeader",
+    "page",
+    "responseLastUpdated"
+  ],
+  "properties": {
+    "page": {
+      "const": "commentary"
+    },
+    "matchHeader": {
+      "$ref": "matchHeader"
+    },
+    "matchCommentary": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "commType",
+          "timestamp",
+          "inningsId"
+        ],
+        "properties": {
+          "commType": {
+            "type": "string",
+            "enum": [
+              "commentary",
+              "snippet",
+              "over-separator"
+            ]
+          },
+          "matchId": {
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "inningsId": {
+            "type": "integer"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "commType": {
+                  "const": "commentary"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "matchId",
+                "commText"
+              ],
+              "properties": {
+                "commText": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "commType": {
+                  "const": "snippet"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "socialFeed"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "commType": {
+                  "const": "over-separator"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "matchId",
+                "overSeparator"
+              ],
+              "properties": {
+                "overSeparator": {
+                  "type": "object",
+                  "required": [
+                    "overNumber",
+                    "overRuns"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "miniscore": {
+      "type": "object",
+      "required": [
+        "inningsId",
+        "batTeam",
+        "status"
+      ],
+      "properties": {
+        "batTeam": {
+          "type": "object",
+          "required": [
+            "teamId",
+            "teamScore",
+            "teamWkts"
+          ]
+        }
+      }
+    }
+  }
+}
