@@ -1,0 +1,1538 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cricbuzz Match Center API (observed)",
+    "version": "2026-11-30",
+    "description": "Unofficial description of the public JSON endpoints the www.cricbuzz.com web app calls for its match center. Cricbuzz publishes no API documentation; this file was reverse-engineered from the site's own network traffic and real responses on 30 Nov 2026 for test automation of project PW_ts_cricbuzz. Only fields the tests rely on are marked required; responses contain more fields. All endpoints are read-only GETs, need no authentication, and return Cache-Control: max-age=6 and X-Content-Type-Options: nosniff. Reference match used in examples: 177218 (Sri Lanka A vs Pakistan A, Final, ACC Men's Asia Cup Rising Stars 2026 - completed)."
+  },
+  "servers": [
+    {
+      "url": "https://www.cricbuzz.com/api",
+      "description": "Production (only public environment)"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "Scorecard",
+      "description": "Full scorecards"
+    },
+    {
+      "name": "Commentary",
+      "description": "Ball-by-ball commentary feed"
+    },
+    {
+      "name": "Overs",
+      "description": "Over-by-over summaries (paginated)"
+    },
+    {
+      "name": "Navigation",
+      "description": "Match quick-access links"
+    }
+  ],
+  "paths": {
+    "/mcenter/scorecard/{matchId}": {
+      "get": {
+        "tags": [
+          "Scorecard"
+        ],
+        "operationId": "getScorecard",
+        "summary": "Full scorecard of a match",
+        "description": "Innings-by-innings batting, bowling, extras, fall of wickets and partnerships, plus the match header.",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "description": "Cricbuzz match id (the number in /live-cricket-scores/{matchId}/... page URLs).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 177218
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scorecard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScorecardResponse"
+                },
+                "examples": {
+                  "match177218": {
+                    "$ref": "#/components/examples/ScorecardExample"
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content - unknown, non-numeric or non-positive id. Empty body. (Observed for 999999999, abc, -1, 0.)"
+          },
+          "404": {
+            "description": "Not Found - unknown resource path under /api. Returns the HTML 404 page, not JSON.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Length Required - returned by nginx for POST without a body (method not supported)."
+          }
+        }
+      }
+    },
+    "/mcenter/hscorecard/{matchId}": {
+      "get": {
+        "tags": [
+          "Scorecard"
+        ],
+        "operationId": "getHistoricalScorecard",
+        "summary": "Historical scorecard of a match",
+        "description": "Same shape as /mcenter/scorecard. KNOWN DEFECTS (observed 30 Nov 2026 for match 177218): bowlersData[*].balls and scoreDetails.ballNbr are overs x 10 instead of overs x 6 (e.g. 4 overs -> 40 balls, innings 500 instead of 300); matchHeader.matchFormat is \"HUN\" instead of \"ODI\"; ppData is empty.",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "description": "Cricbuzz match id (the number in /live-cricket-scores/{matchId}/... page URLs).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 177218
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historical scorecard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScorecardResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content - unknown, non-numeric or non-positive id. Empty body. (Observed for 999999999, abc, -1, 0.)"
+          }
+        }
+      }
+    },
+    "/mcenter/comm/{matchId}": {
+      "get": {
+        "tags": [
+          "Commentary"
+        ],
+        "operationId": "getCommentary",
+        "summary": "Latest commentary page with miniscore and match header",
+        "description": "matchCommentary is a map keyed by the entry timestamp (ms), newest first. Entries are polymorphic by commType.",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "description": "Cricbuzz match id (the number in /live-cricket-scores/{matchId}/... page URLs).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 177218
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commentary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentaryResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content - unknown, non-numeric or non-positive id. Empty body. (Observed for 999999999, abc, -1, 0.)"
+          }
+        }
+      }
+    },
+    "/mcenter/over-by-over/{matchId}/{inningsId}": {
+      "get": {
+        "tags": [
+          "Overs"
+        ],
+        "operationId": "getOverByOver",
+        "summary": "First page of over-by-over summaries for an innings",
+        "description": "Newest over first (~10-11 overs per page). Follow nextPaginationURL (relative to https://www.cricbuzz.com) for older overs until a page returns an empty paginatedData and no nextPaginationURL.",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "description": "Cricbuzz match id (the number in /live-cricket-scores/{matchId}/... page URLs).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 177218
+          },
+          {
+            "name": "inningsId",
+            "in": "path",
+            "required": true,
+            "description": "Innings number, 1-based (1-2 for limited-overs, 1-4 for Tests).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page of overs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverByOverResponse"
+                },
+                "examples": {
+                  "match177218": {
+                    "$ref": "#/components/examples/OverByOverExample"
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content - innings not played (e.g. inningsId 3 in an ODI), inningsId 0, or unknown match id."
+          },
+          "400": {
+            "description": "Bad Request - non-numeric inningsId (e.g. \"abc\")."
+          }
+        }
+      }
+    },
+    "/mcenter/over-by-over/{matchId}/{inningsId}/{cursor}": {
+      "get": {
+        "tags": [
+          "Overs"
+        ],
+        "operationId": "getOverByOverPage",
+        "summary": "Next page of over-by-over summaries (pagination)",
+        "description": "Use exactly the nextPaginationURL returned by the previous page; cursor is the timestamp (ms) of the last over already received.",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "description": "Cricbuzz match id (the number in /live-cricket-scores/{matchId}/... page URLs).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 177218
+          },
+          {
+            "name": "inningsId",
+            "in": "path",
+            "required": true,
+            "description": "Innings number, 1-based (1-2 for limited-overs, 1-4 for Tests).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "example": 1
+          },
+          {
+            "name": "cursor",
+            "in": "path",
+            "required": true,
+            "description": "Timestamp cursor from nextPaginationURL.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1795955519311
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page of overs (empty paginatedData on the last page)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverByOverResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcenter/quick-access/{matchId}": {
+      "get": {
+        "tags": [
+          "Navigation"
+        ],
+        "operationId": "getQuickAccess",
+        "summary": "Quick-access links for a match (graphs, points table, schedule, stats)",
+        "description": "KNOWN DEFECT (observed 30 Nov 2026): for an unknown matchId this returns 200 with malformed links such as \"/cricket-series///stats\" instead of 204.",
+        "parameters": [
+          {
+            "name": "matchId",
+            "in": "path",
+            "required": true,
+            "description": "Cricbuzz match id (the number in /live-cricket-scores/{matchId}/... page URLs).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 177218
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quick-access links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuickAccessResponse"
+                },
+                "examples": {
+                  "match177218": {
+                    "$ref": "#/components/examples/QuickAccessExample"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PlayerRef": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          }
+        }
+      },
+      "MatchHeader": {
+        "type": "object",
+        "required": [
+          "matchId",
+          "matchDescription",
+          "matchFormat",
+          "complete",
+          "state",
+          "status",
+          "matchStartTimestamp",
+          "tossResults",
+          "result",
+          "matchTeamInfo"
+        ],
+        "properties": {
+          "matchId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "matchDescription": {
+            "type": "string",
+            "minLength": 1
+          },
+          "matchFormat": {
+            "type": "string",
+            "description": "TEST, ODI or T20 (\"HUN\" observed in hscorecard - defect).",
+            "examples": [
+              "ODI"
+            ]
+          },
+          "matchType": {
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "examples": [
+              "Complete"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "examples": [
+              "Sri Lanka A won by 1 wkt"
+            ]
+          },
+          "matchStartTimestamp": {
+            "type": "integer"
+          },
+          "matchCompleteTimestamp": {
+            "type": "integer"
+          },
+          "tossResults": {
+            "type": "object",
+            "required": [
+              "tossWinnerId",
+              "tossWinnerName",
+              "decision"
+            ],
+            "properties": {
+              "tossWinnerId": {
+                "type": "integer"
+              },
+              "tossWinnerName": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "Batting",
+                  "Bowling"
+                ]
+              }
+            }
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "resultType",
+              "winningTeam",
+              "winningteamId",
+              "winningMargin",
+              "winByRuns"
+            ],
+            "properties": {
+              "resultType": {
+                "type": "string"
+              },
+              "winningTeam": {
+                "type": "string"
+              },
+              "winningteamId": {
+                "type": "integer"
+              },
+              "winningMargin": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "winByRuns": {
+                "type": "boolean"
+              },
+              "winByInnings": {
+                "type": "boolean"
+              }
+            }
+          },
+          "playersOfTheMatch": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerRef"
+            }
+          },
+          "matchTeamInfo": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "battingTeamId",
+                "battingTeamShortName",
+                "bowlingTeamId",
+                "bowlingTeamShortName"
+              ],
+              "properties": {
+                "battingTeamId": {
+                  "type": "integer"
+                },
+                "battingTeamShortName": {
+                  "type": "string"
+                },
+                "bowlingTeamId": {
+                  "type": "integer"
+                },
+                "bowlingTeamShortName": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Batter": {
+        "type": "object",
+        "required": [
+          "batId",
+          "batName",
+          "runs",
+          "balls",
+          "fours",
+          "sixes",
+          "strikeRate",
+          "outDesc"
+        ],
+        "properties": {
+          "batId": {
+            "type": "integer"
+          },
+          "batName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "balls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fours": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sixes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "strikeRate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "outDesc": {
+            "type": "string",
+            "description": "Dismissal text; \"not out\" or empty when not dismissed."
+          },
+          "wicketCode": {
+            "type": "string"
+          },
+          "isCaptain": {
+            "type": "boolean"
+          },
+          "isKeeper": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Bowler": {
+        "type": "object",
+        "required": [
+          "bowlerId",
+          "bowlName",
+          "overs",
+          "maidens",
+          "runs",
+          "wickets",
+          "economy"
+        ],
+        "properties": {
+          "bowlerId": {
+            "type": "integer"
+          },
+          "bowlName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "overs": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Cricket notation: 41.3 = 41 overs 3 balls."
+          },
+          "maidens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wickets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "economy": {
+            "type": "number",
+            "minimum": 0
+          },
+          "balls": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Should equal whole overs x 6 + part balls (hscorecard returns overs x 10 - defect)."
+          },
+          "no_balls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wides": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "FallOfWicket": {
+        "type": "object",
+        "required": [
+          "batId",
+          "batName",
+          "wktOver",
+          "wktRuns",
+          "wktNbr"
+        ],
+        "properties": {
+          "batId": {
+            "type": "integer"
+          },
+          "batName": {
+            "type": "string"
+          },
+          "wktOver": {
+            "type": "number"
+          },
+          "wktRuns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wktNbr": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "Innings": {
+        "type": "object",
+        "required": [
+          "matchId",
+          "inningsId",
+          "batTeamDetails",
+          "bowlTeamDetails",
+          "scoreDetails",
+          "extrasData",
+          "wicketsData"
+        ],
+        "properties": {
+          "matchId": {
+            "type": "integer"
+          },
+          "inningsId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "batTeamDetails": {
+            "type": "object",
+            "required": [
+              "batTeamId",
+              "batTeamName",
+              "batTeamShortName",
+              "batsmenData"
+            ],
+            "properties": {
+              "batTeamId": {
+                "type": "integer"
+              },
+              "batTeamName": {
+                "type": "string"
+              },
+              "batTeamShortName": {
+                "type": "string"
+              },
+              "batsmenData": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/Batter"
+                },
+                "minProperties": 1,
+                "description": "Keyed bat_1, bat_2 ... in batting order."
+              }
+            }
+          },
+          "bowlTeamDetails": {
+            "type": "object",
+            "required": [
+              "bowlTeamId",
+              "bowlTeamName",
+              "bowlTeamShortName",
+              "bowlersData"
+            ],
+            "properties": {
+              "bowlTeamId": {
+                "type": "integer"
+              },
+              "bowlTeamName": {
+                "type": "string"
+              },
+              "bowlTeamShortName": {
+                "type": "string"
+              },
+              "bowlersData": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/Bowler"
+                },
+                "minProperties": 1,
+                "description": "Keyed bowl_1, bowl_2 ..."
+              }
+            }
+          },
+          "scoreDetails": {
+            "type": "object",
+            "required": [
+              "ballNbr",
+              "overs",
+              "runs",
+              "wickets",
+              "runRate"
+            ],
+            "properties": {
+              "ballNbr": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "overs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "wickets": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "runRate": {
+                "type": "number"
+              },
+              "isDeclared": {
+                "type": "boolean"
+              },
+              "isFollowOn": {
+                "type": "boolean"
+              }
+            }
+          },
+          "extrasData": {
+            "type": "object",
+            "required": [
+              "byes",
+              "legByes",
+              "noBalls",
+              "penalty",
+              "wides",
+              "total"
+            ],
+            "properties": {
+              "byes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "legByes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "noBalls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "penalty": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "wides": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "wicketsData": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FallOfWicket"
+            },
+            "description": "Keyed wkt_1, wkt_2 ..."
+          },
+          "ppData": {
+            "type": "object",
+            "description": "Powerplays keyed pp_1 ... (empty in hscorecard - defect)."
+          },
+          "partnershipsData": {
+            "type": "object"
+          }
+        }
+      },
+      "ScorecardResponse": {
+        "type": "object",
+        "required": [
+          "scoreCard",
+          "matchHeader",
+          "status",
+          "isMatchComplete",
+          "responseLastUpdated"
+        ],
+        "properties": {
+          "scoreCard": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Innings"
+            }
+          },
+          "matchHeader": {
+            "$ref": "#/components/schemas/MatchHeader"
+          },
+          "status": {
+            "type": "string"
+          },
+          "isMatchComplete": {
+            "type": "boolean"
+          },
+          "matchComplete": {
+            "type": "boolean"
+          },
+          "videos": {
+            "type": "array"
+          },
+          "responseLastUpdated": {
+            "type": "integer"
+          }
+        }
+      },
+      "CommentaryItem": {
+        "type": "object",
+        "required": [
+          "commType",
+          "timestamp",
+          "inningsId"
+        ],
+        "description": "Polymorphic by commType: \"commentary\" (matchId, commText), \"over-separator\" (matchId, overSeparator), \"snippet\" (embedded social post: socialFeed, no matchId).",
+        "properties": {
+          "commType": {
+            "type": "string",
+            "enum": [
+              "commentary",
+              "snippet",
+              "over-separator"
+            ]
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "inningsId": {
+            "type": "integer"
+          },
+          "matchId": {
+            "type": "integer"
+          },
+          "commText": {
+            "type": "string"
+          },
+          "event": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "overSeparator": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "overNumber",
+              "overRuns"
+            ],
+            "properties": {
+              "overNumber": {
+                "type": "integer"
+              },
+              "overRuns": {
+                "type": "integer"
+              },
+              "batTeamObj": {
+                "type": "object",
+                "required": [
+                  "teamName",
+                  "teamScore"
+                ],
+                "properties": {
+                  "teamName": {
+                    "type": "string"
+                  },
+                  "teamScore": {
+                    "type": "string",
+                    "examples": [
+                      "216-9"
+                    ]
+                  }
+                }
+              }
+            },
+            "description": "Object for over-separator entries; null on plain commentary entries."
+          },
+          "socialFeed": {
+            "type": "object",
+            "required": [
+              "postId"
+            ],
+            "properties": {
+              "postId": {
+                "type": "string"
+              },
+              "socialType": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "commType": {
+                  "const": "commentary"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "matchId",
+                "commText"
+              ],
+              "properties": {
+                "commText": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "commType": {
+                  "const": "snippet"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "socialFeed"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "commType": {
+                  "const": "over-separator"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "matchId",
+                "overSeparator"
+              ],
+              "properties": {
+                "overSeparator": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MiniScore": {
+        "type": "object",
+        "required": [
+          "inningsId",
+          "batTeam",
+          "status"
+        ],
+        "properties": {
+          "inningsId": {
+            "type": "integer"
+          },
+          "batTeam": {
+            "type": "object",
+            "required": [
+              "teamId",
+              "teamScore",
+              "teamWkts"
+            ],
+            "properties": {
+              "teamId": {
+                "type": "integer"
+              },
+              "teamScore": {
+                "type": "integer"
+              },
+              "teamWkts": {
+                "type": "integer"
+              }
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "batsmanStriker": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "runs": {
+                "type": "integer"
+              },
+              "balls": {
+                "type": "integer"
+              },
+              "playerUrl": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CommentaryResponse": {
+        "type": "object",
+        "required": [
+          "matchCommentary",
+          "miniscore",
+          "matchHeader",
+          "page",
+          "responseLastUpdated"
+        ],
+        "properties": {
+          "matchCommentary": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CommentaryItem"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "description": "Keyed by entry timestamp (ms), newest first."
+          },
+          "miniscore": {
+            "$ref": "#/components/schemas/MiniScore"
+          },
+          "matchHeader": {
+            "$ref": "#/components/schemas/MatchHeader"
+          },
+          "page": {
+            "const": "commentary"
+          },
+          "responseLastUpdated": {
+            "type": "integer"
+          }
+        }
+      },
+      "OverSummary": {
+        "type": "object",
+        "required": [
+          "inningsId",
+          "overs",
+          "runs",
+          "score",
+          "wickets",
+          "ovrSummary",
+          "timestamp",
+          "batTeamName"
+        ],
+        "properties": {
+          "inningsId": {
+            "type": "integer"
+          },
+          "overs": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Over number (1-based)."
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Runs in this over = score - previous over score."
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wickets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "ovrSummary": {
+            "type": "string",
+            "examples": [
+              "1 0 0 1 0 L1 "
+            ]
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "batTeamName": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string",
+            "examples": [
+              "over-break"
+            ]
+          },
+          "batStrikerNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bowlNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bowlOvers": {
+            "type": "number"
+          },
+          "bowlRuns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bowlWickets": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "OverByOverResponse": {
+        "type": "object",
+        "required": [
+          "paginatedData"
+        ],
+        "properties": {
+          "paginatedData": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverSummary"
+            },
+            "description": "Newest over first; empty on the last page."
+          },
+          "nextPaginationURL": {
+            "type": "string",
+            "pattern": "^/api/mcenter/over-by-over/",
+            "description": "Relative URL of the next (older) page; absent on the last page."
+          }
+        }
+      },
+      "QuickAccessItem": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "iconName",
+          "showToPaidUsers"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "iconName": {
+            "type": "string"
+          },
+          "highlightType": {
+            "type": "string"
+          },
+          "showToPaidUsers": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QuickAccessResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/QuickAccessItem"
+            }
+          }
+        }
+      }
+    },
+    "examples": {
+      "ScorecardExample": {
+        "summary": "Match 177218, innings 1 trimmed to one batter / bowler / wicket",
+        "value": {
+          "scoreCard": [
+            {
+              "matchId": 177218,
+              "inningsId": 1,
+              "batTeamDetails": {
+                "batTeamId": 325,
+                "batTeamName": "Pakistan A",
+                "batTeamShortName": "PAKA",
+                "batsmenData": {
+                  "bat_1": {
+                    "batId": 52694,
+                    "batName": "Shamyl Hussain",
+                    "batShortName": "Shamyl Hussain",
+                    "isCaptain": false,
+                    "isKeeper": false,
+                    "runs": 40,
+                    "balls": 43,
+                    "dots": 25,
+                    "fours": 5,
+                    "sixes": 1,
+                    "mins": 45,
+                    "strikeRate": 93.02,
+                    "outDesc": "c Janith Liyanage b Garuka Sanketh",
+                    "bowlerId": 52768,
+                    "fielderId1": 13694,
+                    "fielderId2": 0,
+                    "fielderId3": 0,
+                    "ones": 10,
+                    "twos": 2,
+                    "threes": 0,
+                    "fives": 0,
+                    "boundaries": 5,
+                    "sixers": 1,
+                    "wicketCode": "CAUGHT",
+                    "isOverseas": false,
+                    "inMatchChange": "",
+                    "playingXIChange": ""
+                  }
+                }
+              },
+              "bowlTeamDetails": {
+                "bowlTeamId": 43,
+                "bowlTeamName": "Sri Lanka A",
+                "bowlTeamShortName": "SLA",
+                "bowlersData": {
+                  "bowl_1": {
+                    "bowlerId": 13694,
+                    "bowlName": "Janith Liyanage",
+                    "bowlShortName": "Janith Liyanage",
+                    "isCaptain": false,
+                    "isKeeper": false,
+                    "overs": 4,
+                    "maidens": 0,
+                    "runs": 30,
+                    "wickets": 0,
+                    "economy": 7.5,
+                    "no_balls": 1,
+                    "wides": 0,
+                    "dots": 0,
+                    "balls": 24,
+                    "runsPerBall": 0,
+                    "isOverseas": false,
+                    "inMatchChange": "",
+                    "playingXIChange": ""
+                  }
+                }
+              },
+              "scoreDetails": {
+                "ballNbr": 300,
+                "overs": 50,
+                "revisedOvers": 0,
+                "runRate": 4.32,
+                "runs": 216,
+                "wickets": 9,
+                "runsPerBall": 0.43,
+                "declared": false,
+                "followOn": false,
+                "isDeclared": false,
+                "isFollowOn": false
+              },
+              "extrasData": {
+                "byes": 0,
+                "legByes": 1,
+                "noBalls": 1,
+                "penalty": 0,
+                "total": 4,
+                "wides": 2
+              },
+              "wicketsData": {
+                "wkt_1": {
+                  "batId": 22816,
+                  "batName": "Maaz Sadaqat",
+                  "wktOver": 2.2,
+                  "wktRuns": 13,
+                  "ballNbr": 14,
+                  "wktNbr": 1
+                }
+              }
+            }
+          ],
+          "matchHeader": {
+            "matchId": 177218,
+            "matchDescription": "Final",
+            "matchFormat": "ODI",
+            "matchType": "domestic",
+            "complete": true,
+            "domestic": false,
+            "matchStartTimestamp": 1795946400000,
+            "matchCompleteTimestamp": 1795973148906,
+            "dayNight": false,
+            "year": 2026,
+            "state": "Complete",
+            "status": "Sri Lanka A won by 1 wkt",
+            "tossResults": {
+              "tossWinnerId": 325,
+              "tossWinnerName": "Pakistan A",
+              "decision": "Batting"
+            },
+            "result": {
+              "resultType": "win",
+              "winningTeam": "Sri Lanka A",
+              "winningteamId": 43,
+              "winningMargin": 1,
+              "winByRuns": false,
+              "winByInnings": false
+            },
+            "revisedTarget": {},
+            "playersOfTheMatch": [
+              {
+                "id": 13236,
+                "name": "Nishan Madushka",
+                "fullName": "Nishan Madushka",
+                "nickName": "Nishan Madushka",
+                "captain": false,
+                "keeper": false,
+                "substitute": false,
+                "teamId": 0,
+                "teamName": "Sri Lanka",
+                "faceImageId": 155859
+              }
+            ],
+            "playersOfTheSeries": [
+              {
+                "id": 12130,
+                "name": "Lasith Croospulle",
+                "fullName": "Lasith Croospulle",
+                "nickName": "Lasith Croospulle",
+                "captain": false,
+                "keeper": false,
+                "substitute": false,
+                "teamId": 0,
+                "teamName": "Sri Lanka",
+                "faceImageId": 182026
+              }
+            ],
+            "matchTeamInfo": [
+              {
+                "battingTeamId": 325,
+                "battingTeamShortName": "PAKA",
+                "bowlingTeamId": 43,
+                "bowlingTeamShortName": "SLA"
+              },
+              {
+                "battingTeamId": 43,
+                "battingTeamShortName": "SLA",
+                "bowlingTeamId": 325,
+                "bowlingTeamShortName": "PAKA"
+              }
+            ],
+            "isMatchNotCovered": false,
+            "team1": {
+              "id": 43,
+              "name": "Sri Lanka A",
+              "playerDetails": [],
+              "shortName": "SLA"
+            },
+            "team2": {
+              "id": 325,
+              "name": "Pakistan A",
+              "playerDetails": [],
+              "shortName": "PAKA"
+            },
+            "seriesDesc": "ACC Men's Asia Cup Rising Stars 2026",
+            "venue": {
+              "id": 582,
+              "name": "West End Park International Cricket Stadium",
+              "city": "Doha",
+              "country": "Qatar",
+              "timezone": "+03:00",
+              "latitude": "25.189391",
+              "longitude": "51.460211"
+            },
+            "seriesId": 13402,
+            "seriesName": "ACC Men's Asia Cup Rising Stars 2026",
+            "alertType": "auto",
+            "livestreamEnabled": false
+          },
+          "status": "Sri Lanka A won by 1 wkt",
+          "isMatchComplete": true,
+          "responseLastUpdated": 1796024690
+        }
+      },
+      "OverByOverExample": {
+        "summary": "Match 177218 innings 1, first page trimmed to 2 overs",
+        "value": {
+          "paginatedData": [
+            {
+              "inningsId": 1,
+              "overs": 50,
+              "runs": 3,
+              "score": 216,
+              "wickets": 9,
+              "ovrSummary": "1 0 0 1 0 L1 ",
+              "timestamp": 1795958052335,
+              "batTeamName": "PAKA",
+              "event": "over-break",
+              "batStrikerIds": [
+                41169,
+                54199
+              ],
+              "batStrikerNames": [
+                "Sufyan Moqim",
+                "Ali Raza"
+              ],
+              "batStrikerRuns": 16,
+              "batStrikerBalls": 16,
+              "batNonStrikerIds": [],
+              "batNonStrikerNames": [],
+              "batNonStrikerRuns": 1,
+              "batNonStrikerBalls": 6,
+              "bowlIds": [
+                13694
+              ],
+              "bowlNames": [
+                "Janith Liyanage"
+              ],
+              "bowlOvers": 4,
+              "bowlMaidens": 0,
+              "bowlRuns": 30,
+              "bowlWickets": 0
+            },
+            {
+              "inningsId": 1,
+              "overs": 49,
+              "runs": 1,
+              "score": 213,
+              "wickets": 9,
+              "ovrSummary": "1 0 W 0 0 0 ",
+              "timestamp": 1795957762613,
+              "batTeamName": "PAKA",
+              "event": "over-break",
+              "batStrikerIds": [
+                41169,
+                54199,
+                13192
+              ],
+              "batStrikerNames": [
+                "Sufyan Moqim",
+                "Ali Raza",
+                "Rohail Nazir"
+              ],
+              "batStrikerRuns": 0,
+              "batStrikerBalls": 3,
+              "batNonStrikerIds": [],
+              "batNonStrikerNames": [],
+              "batNonStrikerRuns": 15,
+              "batNonStrikerBalls": 13,
+              "bowlIds": [
+                52768
+              ],
+              "bowlNames": [
+                "Garuka Sanketh"
+              ],
+              "bowlOvers": 9,
+              "bowlMaidens": 0,
+              "bowlRuns": 46,
+              "bowlWickets": 3
+            }
+          ],
+          "nextPaginationURL": "/api/mcenter/over-by-over/177218/1/1795955519311"
+        }
+      },
+      "QuickAccessExample": {
+        "summary": "Match 177218",
+        "value": {
+          "items": [
+            {
+              "name": "Graphs",
+              "url": "/live-cricket-graphs/177218/sla-vs-paka-final-acc-mens-asia-cup-rising-stars-2026",
+              "iconName": "graph-nodes",
+              "showToPaidUsers": true
+            },
+            {
+              "name": "Table",
+              "url": "/cricket-series/13402/acc-mens-asia-cup-rising-stars-2026/points-table",
+              "iconName": "dashboard",
+              "showToPaidUsers": true
+            },
+            {
+              "name": "Schedule",
+              "url": "/cricket-series/13402/acc-mens-asia-cup-rising-stars-2026/matches",
+              "iconName": "calendar",
+              "showToPaidUsers": true
+            },
+            {
+              "name": "Series Stats",
+              "url": "/cricket-series/13402/acc-mens-asia-cup-rising-stars-2026/stats",
+              "iconName": "graph-line",
+              "highlightType": "",
+              "showToPaidUsers": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}
