@@ -1,8 +1,13 @@
 # PW_ts_cricbuzz
 
-A Playwright + TypeScript test framework for [Cricbuzz](https://www.cricbuzz.com). It has **3 UI tests** and **4 API tests**, plus one hybrid test that checks the UI against the API.
+A Playwright + TypeScript test framework for [Cricbuzz](https://www.cricbuzz.com). It has **3 automated UI tests** (one of them a hybrid test that checks the UI against the API) and **3 automated API tests**.
 
-The full test cases are in **[docs/TEST_CASES.xlsx](docs/TEST_CASES.xlsx)**: one sheet with all 7 test cases (3 UI + 4 API), 15–20 steps each, with the locator or endpoint, test data and expected result for every step.
+The full test cases are in **[docs/TEST_CASES.xlsx](docs/TEST_CASES.xlsx)**: 12 test cases with 15–20 steps each, giving the locator or endpoint, test data and expected result for every step.
+
+- **Automated (6):** CRICBUZZ-001 to 003 (UI) and 004 to 006 (API), each with a spec file in `tests/`.
+- **Manual (6):** CRICBUZZ-007, 011 and 012 (API) and 008 to 010 (UI). These have steps only, no automation.
+
+The API endpoints are described in **[docs/cricbuzz-api.openapi.json](docs/cricbuzz-api.openapi.json)** (OpenAPI 3.1). Cricbuzz publishes no API documentation, so this file was built from the site's own network traffic and real responses.
 
 ## Quick start
 
@@ -11,7 +16,7 @@ npm install
 npx playwright install chromium
 cp .env.example .env          # optional
 
-npm run test:api              # 4 API tests (no browser)
+npm run test:api              # 3 API tests (no browser)
 npm run test:headed           # 3 UI tests in a visible browser (see Known limitations)
 npm test                      # everything
 npm run test:smoke            # only tests tagged @smoke
@@ -62,7 +67,7 @@ PW_ts_cricbuzz/
 ├── test-data/                   # input data kept out of the code
 │   ├── navigation.data.json
 │   ├── teams.data.json
-│   ├── matches.data.json
+│   └── matches.data.json
 │
 ├── tests/
 │   ├── ui/
@@ -72,10 +77,11 @@ PW_ts_cricbuzz/
 │   └── api/
 │       ├── TC_API_01_scorecard-contract.spec.ts
 │       ├── TC_API_02_scorecard-data-integrity.spec.ts
-│       ├── TC_API_03_commentary-and-quick-access.spec.ts
-│       └── TC_API_04_negative-and-robustness.spec.ts
+│       └── TC_API_03_commentary-and-quick-access.spec.ts
 │
-├── docs/TEST_CASES.xlsx         # all 7 test cases on one sheet, step by step, with locators
+├── docs/
+│   ├── TEST_CASES.xlsx          # 12 test cases (6 automated, 6 manual), step by step, with locators
+│   └── cricbuzz-api.openapi.json # OpenAPI 3.1 description of the match-center endpoints
 └── reports/                     # generated: html/, junit/, artifacts/ (traces, videos, screenshots)
 ```
 
@@ -92,4 +98,6 @@ PW_ts_cricbuzz/
 ## Known limitations
 
 - **Headless browsers are blocked by Cricbuzz.** On 2026-11-30, the site's CDN returned an `Access Denied` page to headless Chromium. All UI tests fail headless for that reason, and `BasePage` stops early with a clear message when it sees that page. Run the UI suite headed with `npm run test:headed` or `HEADLESS=false`. In CI, use a virtual display (`xvfb-run npm run test:headed`). The API tests are not affected.
-- **One API defect is recorded, not failed.** `quick-access/{invalidId}` returns 200 with links like `/cricket-series///stats`. TC_API_04 adds a `known-issue` annotation to the report instead of failing.
+- **Known API defects (found 30 Nov 2026).** These are covered by manual test cases, and the automated tests don't check them:
+  - `quick-access/{invalidId}` returns 200 with links like `/cricket-series///stats` (CRICBUZZ-007).
+  - `hscorecard` reports balls as overs × 10, gives match format "HUN" instead of "ODI", and has no powerplay data (CRICBUZZ-012).

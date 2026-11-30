@@ -170,7 +170,7 @@
         ],
         "operationId": "getOverByOver",
         "summary": "First page of over-by-over summaries for an innings",
-        "description": "Newest over first (~10-11 overs per page). Follow nextPaginationURL (relative to https://www.cricbuzz.com) for older overs until a page returns an empty paginatedData and no nextPaginationURL.",
+        "description": "Newest over first (~10-11 overs per page). Follow nextPaginationURL (relative to https://www.cricbuzz.com) for older overs until a page returns paginatedData = [] and nextPaginationURL = \"\" (empty string).",
         "parameters": [
           {
             "name": "matchId",
@@ -266,7 +266,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Page of overs (empty paginatedData on the last page)",
+            "description": "Page of overs. Last page: {\"paginatedData\": [], \"nextPaginationURL\": \"\"}",
             "content": {
               "application/json": {
                 "schema": {
@@ -1154,7 +1154,8 @@
       "OverByOverResponse": {
         "type": "object",
         "required": [
-          "paginatedData"
+          "paginatedData",
+          "nextPaginationURL"
         ],
         "properties": {
           "paginatedData": {
@@ -1166,8 +1167,8 @@
           },
           "nextPaginationURL": {
             "type": "string",
-            "pattern": "^/api/mcenter/over-by-over/",
-            "description": "Relative URL of the next (older) page; absent on the last page."
+            "pattern": "^(/api/mcenter/over-by-over/.*)?$",
+            "description": "Relative URL of the next (older) page; empty string \"\" on the last page."
           }
         }
       },

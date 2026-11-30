@@ -16,8 +16,4 @@ export class MatchCenterClient extends BaseApiClient {
   getQuickAccess(matchId: number): Promise<TimedResponse<QuickAccessResponse>> {
     return this.get<QuickAccessResponse>(Endpoints.quickAccess(matchId));
   }
-
-  getRaw(path: string): Promise<TimedResponse<unknown>> {
-    return this.get<unknown>(path);
-  }
 }
